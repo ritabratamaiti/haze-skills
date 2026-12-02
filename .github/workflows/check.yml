@@ -1,0 +1,13 @@
+name: Check skill examples
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ritabratamaiti/haze-lang@v0.1.0
+        with:
+          version: v0.1.0
+      - run: python3 test_skills.py
