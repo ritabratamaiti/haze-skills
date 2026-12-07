@@ -1,20 +1,26 @@
 # Haze skills for coding agents
 
-Give your agent a retry policy and a reliability target. These three skills teach it to write the model, read the checker's answer, and turn a failing run into an implementation test. They target the released [Haze v0.1.0](https://github.com/ritabratamaiti/haze-lang/releases/tag/v0.1.0).
+Haze Skills gives a coding agent a workflow for checking reliability requirements. The agent reads the implementation and writes a small Haze model of the behavior that matters. The checker supplies the verdict; the agent uses it to explain the result or turn a failing sequence into a regression test.
+
+| Skill | What it produces |
+|---|---|
+| [haze-model](skills/haze-model/SKILL.md) | A `.hz` file with the requirement, event dependencies, and assumptions about rates. |
+| [haze-check](skills/haze-check/SKILL.md) | The verdict on that requirement, with the checker's probability bounds or counterexample. |
+| [haze-tests](skills/haze-tests/SKILL.md) | An implementation test that replays decisions from the model. |
+
+## Install in a project
+
+Install [Haze v0.1.0](https://haze-lang.pages.dev/docs/installation/) for running the models. From the project where the agent works:
 
 ```sh
-git clone --branch v0.1.0 https://github.com/ritabratamaiti/haze-skills.git
+git clone https://github.com/ritabratamaiti/haze-skills.git
 python haze-skills/install.py --project . --client copilot
 ```
 
-Choose `copilot` for `.github/skills`, `claude` for `.claude/skills`, or `codex` for `.agents/skills`. The installer copies only these three `SKILL.md` files, changes no global settings, and refuses to replace different content. You can also read or copy the [skill directories](skills) directly. Install [the checker](https://haze-lang.pages.dev/docs/installation/) separately.
+Choose `copilot` for `.github/skills`, `claude` for `.claude/skills`, or `codex` for `.agents/skills`. The installer copies the three `SKILL.md` files into that project's skills directory and preserves local edits. You can also copy the [skill directories](skills) yourself or pin the [v0.1.0 skill release](https://github.com/ritabratamaiti/haze-skills/releases/tag/v0.1.0).
 
-Try this in a project you own: **“Model two independent delivery attempts, each with a 90% chance of success. Keep the 99% target in the model. Run Haze and show me the result.”** The [sample](examples/delivery.hz) returns `99/100`. Reusing one shared event instead of making a fresh attempt would give a different answer.
+## Check a delivery requirement
 
-| Skill | When it helps |
-|---|---|
-| [haze-model](skills/haze-model/SKILL.md) | Translate the implementation and the user's assumptions into a finite model. |
-| [haze-check](skills/haze-check/SKILL.md) | Read exact probabilities, bounds and rejected claims without weakening the target. |
-| [haze-tests](skills/haze-tests/SKILL.md) | Use the checker's traces to write tests for the modeled code. |
+A retry helps if the service gets another chance to respond. In the [sample](examples/delivery.hz), each attempt succeeds independently with probability 0.9. Ask the agent to check the 99% delivery target and identify the line that makes the second attempt independent. Haze returns `99/100`. If both attempts instead depend on one connection that is available 90% of the time, the result stays at `9/10`. The implementation tells you which model to use.
 
 [Playground](https://haze-lang.pages.dev/play/) · [Made with Haze](https://haze-lang.pages.dev/made-with-haze/) · [License](LICENSE.md)

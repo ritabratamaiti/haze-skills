@@ -3,7 +3,7 @@ name: haze-check
 description: Check a Haze model and explain probabilities, rejected requirements and counterexamples from the actual checker output.
 ---
 
-Run `haze --json model.hz` or call the local `haze_check` MCP tool with the same model text. Keep stdout even when the CLI exits with status 1: a rejected theorem is a useful result. An unreadable file or unavailable checker is not a verdict.
+Use this skill to answer a requirement with the checker's verdict and the evidence behind it. Run `haze --json model.hz` or call the local `haze_check` MCP tool with the same source. Keep stdout when the CLI exits with status 1: the diagnostics explain the rejection. Report a missing checker or unreadable file as an execution error.
 
 Read each claim by name. Give the reported `belief` and `plausibility` as fractions when possible. Check `accepted`, not a rounded percentage. A bound on belief is a lower guarantee; plausibility can give an upper bound. These are conditional on the model, not statistical confidence limits.
 
@@ -17,4 +17,4 @@ system Worker {
 claim delivery_target : Worker |= eventually[2] done with prob >= 0.99
 ```
 
-This boundary is exact: two independent attempts meet the target with probability `99/100`. A deterministic fixture that always succeeds is not a substitute for checking it.
+Two independent attempts meet the target with probability `99/100`. The equality matters: the requirement is `>= 0.99`, so the checker accepts it.
